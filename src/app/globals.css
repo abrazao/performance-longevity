@@ -1,26 +1,83 @@
 @import "tailwindcss";
 
+/* Identidade própria: verde sobre fundo escuro (dark) e variante clara (light). Contraste verificado para WCAG AA. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #101713;
+  --surface: #1c2820;
+  --surface-2: #243329;
+  --border: #33453a;
+  --primary: #a8ed81;
+  --primary-2: #81bb65;
+  --on-primary: #0d1a0f;
+  --text: #f0f5f1;
+  --muted: #a4b2a8;
+  --yellow: #f2cf5b;
+  --red: #ff7a6b;
+  --red-bg: #3a1714;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f4f8f4;
+    --surface: #ffffff;
+    --surface-2: #eaf1eb;
+    --border: #cbd8ce;
+    --primary: #2f6b1f;
+    --primary-2: #3f7f2c;
+    --on-primary: #ffffff;
+    --text: #0f1a12;
+    --muted: #4a5a4f;
+    --yellow: #8a6400;
+    --red: #b3261e;
+    --red-bg: #fde7e4;
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #f4f8f4; --surface: #ffffff; --surface-2: #eaf1eb; --border: #cbd8ce; --primary: #2f6b1f; --primary-2: #3f7f2c;
+  --on-primary: #ffffff; --text: #0f1a12; --muted: #4a5a4f; --yellow: #8a6400; --red: #b3261e; --red-bg: #fde7e4; color-scheme: light;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-2: var(--primary-2);
+  --color-on-primary: var(--on-primary);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-warn: var(--yellow);
+  --color-danger: var(--red);
+  --color-danger-bg: var(--red-bg);
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html { font-size: 17px; }
+body { background: var(--bg); color: var(--text); font-family: var(--font-sans); }
+
+@utility card { @apply rounded-2xl border border-border bg-surface p-4; }
+@utility btn { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 font-semibold transition disabled:opacity-50; }
+@utility btn-primary { @apply btn bg-primary text-on-primary hover:bg-primary-2; }
+@utility btn-ghost { @apply btn border border-border bg-transparent text-text hover:bg-surface-2; }
+@utility btn-danger { @apply btn bg-danger text-white; }
+@utility input { @apply min-h-12 w-full rounded-xl border border-border bg-surface-2 px-3 text-text placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary; }
+@utility label { @apply mb-1 block text-sm font-medium text-muted; }
+@utility h1 { @apply text-2xl font-bold tracking-tight; }
+@utility h2 { @apply text-lg font-semibold; }
+@utility pill { @apply inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold; }
+@utility table {
+  @apply w-full text-left text-sm;
+  & th { @apply border-b border-border py-2 pr-3 font-semibold text-muted; }
+  & td { @apply border-b border-border py-2 pr-3 align-top; }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+@media print {
+  :root { --bg: #fff; --surface: #fff; --surface-2: #fff; --text: #000; --muted: #333; --border: #999; }
+  .no-print { display: none !important; }
+  .card { break-inside: avoid; }
 }

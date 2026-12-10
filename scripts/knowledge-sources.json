@@ -1,0 +1,15 @@
+{
+  "_comment": "Fontes da base de conhecimento. Cada item é buscado no PubMed (dados reais) e indexado com o abstract. 'term' segue a sintaxe do PubMed. Revise os resultados antes de marcar summary_origin como confiável.",
+  "sources": [
+    { "organization": "ACSM", "study_type": "position_stand", "term": "10.1249/MSS.0000000000003897[doi]", "max": 1 },
+    { "organization": "ISSN", "study_type": "position_stand", "term": "International Society of Sports Nutrition position stand protein and exercise", "max": 1 },
+    { "organization": "ISSN", "study_type": "position_stand", "term": "International Society of Sports Nutrition position stand creatine supplementation", "max": 1 },
+    { "organization": "NSCA", "study_type": "position_stand", "term": "National Strength and Conditioning Association position statement resistance training older adults", "max": 1 },
+    { "organization": "ESPEN", "study_type": "guideline", "term": "ESPEN guideline clinical nutrition hydration geriatrics", "max": 1 },
+    { "organization": "Literatura", "study_type": "meta_analysis", "term": "protein supplementation resistance training lean mass meta-analysis older adults", "max": 2 },
+    { "organization": "Literatura", "study_type": "meta_analysis", "term": "resistance training volume hypertrophy dose-response meta-analysis", "max": 2 },
+    { "organization": "Literatura", "study_type": "systematic_review", "term": "exercise interventions fall prevention older adults Cochrane", "max": 1 },
+    { "organization": "Literatura", "study_type": "systematic_review", "term": "resistance training osteoporosis bone mineral density postmenopausal systematic review", "max": 1 },
+    { "organization": "EULAR", "study_type": "guideline", "term": "EULAR recommendations physical activity people with inflammatory arthritis and osteoarthritis", "max": 1 }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Performance & Longevity 50+",
+  "short_name": "PL 50+",
+  "start_url": "/painel",
+  "display": "standalone",
+  "background_color": "#101713",
+  "theme_color": "#101713",
+  "lang": "pt-BR",
+  "icons": []
+}
