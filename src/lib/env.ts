@@ -1,10 +1,9 @@
 import "server-only";
 import { z } from "zod";
+import { ENV_HELP } from "./supabase/config";
 
+/** Variáveis do servidor. Valores vazios no .env.local contam como ausentes (e usam o padrão quando houver). */
 const schema = z.object({
-  NEXT_PUBLIC_SUPABASE_URL: z.string().url(),
-  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(10),
-  SUPABASE_SECRET_KEY: z.string().min(10).optional(),
   LLM_PROVIDER: z.enum(["ollama", "openai-compatible"]).default("ollama"),
   LLM_BASE_URL: z.string().url().default("http://localhost:11434/v1"),
   LLM_API_KEY: z.string().optional(),
@@ -17,4 +16,14 @@ const schema = z.object({
   NCBI_TOOL_EMAIL: z.string().optional(),
 });
 
-export const env = schema.parse(process.env);
+function load() {
+  const raw = Object.fromEntries(Object.keys(schema.shape).map((k) => [k, process.env[k]?.trim() || undefined]));
+  const r = schema.safeParse(raw);
+  if (!r.success) {
+    const vars = r.error.issues.map((i) => `${String(i.path[0])} (${i.message})`).join("; ");
+    throw new Error(`Valor inválido no .env.local: ${vars}. ${ENV_HELP}`);
+  }
+  return r.data;
+}
+
+export const env = load();

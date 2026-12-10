@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "test:rls": "bash tests/integration/run-rls.sh"
+    "test:rls": "bash tests/integration/run-rls.sh",
+    "predev": "node scripts/check-env.mjs",
+    "check-env": "node scripts/check-env.mjs"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.103",

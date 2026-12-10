@@ -64,8 +64,19 @@ Busca no PubMed as fontes listadas em `scripts/knowledge-sources.json` (ACSM 202
 ### 4. Rodar
 
 ```bash
-npm run dev      # http://localhost:3000
+npm run check-env   # confere o .env.local sem mostrar as chaves
+npm run dev         # http://localhost:3000 (roda o check-env antes)
 ```
+
+### Problemas comuns
+
+| Sintoma | Causa e solução |
+|---|---|
+| "Configuração incompleta" ou `NEXT_PUBLIC_SUPABASE_URL` ausente | O `.env.local` está vazio (cópia do `.env.example`) ou fora da pasta do `package.json`. Rode `npx supabase status` e copie **API URL**, **Publishable key** e **Secret key**. Reinicie o `npm run dev`. |
+| `.env.local` não é lido no Windows | O Bloco de Notas salva como `.env.local.txt`. Ative "Extensões de nomes de arquivos" no Explorer e renomeie. |
+| `npx supabase start` falha | O Docker Desktop precisa estar aberto e rodando. |
+| Coach não responde | O Ollama precisa estar rodando (`ollama serve` ou o app do Ollama aberto) e o modelo baixado (`ollama list`). |
+| Pastas duplicadas (`performance-longevity\performance-longevity`) | Funciona, mas rode todos os comandos na pasta interna, onde está o `package.json`. |
 
 ## Testes
 

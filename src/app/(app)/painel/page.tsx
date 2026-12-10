@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { daysAgoIso } from "@/lib/dates";
 import { requireHealthConsent } from "@/lib/dal";
 import { loadUserState } from "@/features/user-state";
 import { Alert, DayColorBadge, PageHeader } from "@/components/ui";
@@ -9,7 +10,7 @@ export const metadata = { title: "Painel" };
 export default async function Dashboard() {
   const { supabase, userId } = await requireHealthConsent();
   const s = await loadUserState(supabase, userId);
-  const since = new Date(Date.now() - 7 * 86400000).toISOString();
+  const since = daysAgoIso(7);
   const [{ data: weights }, { count: sessions7 }, { data: pending }, { data: safety }] = await Promise.all([
     supabase.from("body_measurements").select("measured_at, weight_kg").eq("user_id", userId).not("weight_kg", "is", null).order("measured_at").limit(60),
     supabase.from("workout_sessions").select("id", { count: "exact", head: true }).eq("user_id", userId).gte("started_at", since).not("finished_at", "is", null),
