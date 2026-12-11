@@ -40,7 +40,7 @@ No painel do projeto: **Project Settings → API Keys** (e **Data API** para a U
 
 | Variável | Onde achar |
 |---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Project URL, ex.: `https://xxxx.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_URL` | Project URL. Projeto oficial (São Paulo, sa-east-1): `https://ydelxzcaoupxnvhmhpub.supabase.co` (sem `/rest/v1/`) |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key (`sb_publishable_...`) |
 | `SUPABASE_SECRET_KEY` | Secret key (`sb_secret_...`). Só no servidor; nunca compartilhe |
 
@@ -48,6 +48,8 @@ Em **Authentication → URL Configuration**, coloque `http://localhost:3000` em 
 Para testar sem e-mail de confirmação: **Authentication → Sign In / Providers → Email → desative "Confirm email"** (reative antes de publicar).
 
 ### 2. Banco (migrations e dados iniciais)
+
+> O projeto oficial `ydelxzcaoupxnvhmhpub` (São Paulo) já tem as 3 migrations e os dados iniciais aplicados (42 exercícios, 42 alimentos; RLS ativo nas 32 tabelas). Os passos abaixo só valem para um projeto novo.
 
 Opção A, pelo painel: abra o **SQL Editor** e rode, nesta ordem, os arquivos de `supabase/migrations/` e depois os de `supabase/seed/`.
 
