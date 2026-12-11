@@ -18,6 +18,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
       <div className="flex flex-col gap-4">
         <nav className="grid grid-cols-2 gap-3">
           <Link href="/anamnese" className="btn-ghost">Anamnese</Link>
+          <Link href="/liberacao" className="btn-ghost">Liberação profissional</Link>
           <Link href="/checkin" className="btn-ghost">Check-in</Link>
           <Link href="/historico" className="btn-ghost">Histórico</Link>
           <Link href="/privacidade" className="btn-ghost">Privacidade</Link>

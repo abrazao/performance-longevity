@@ -1,7 +1,8 @@
 import { requireHealthConsent } from "@/lib/dal";
 import { PageHeader, Alert } from "@/components/ui";
 import { AnamnesisForm } from "./anamnesis-form";
-import { ParqForm, ClearanceForm, CompleteButton } from "./screening-forms";
+import Link from "next/link";
+import { ParqForm, CompleteButton } from "./screening-forms";
 import { BLOCKS } from "@/features/anamnesis/blocks";
 import { PARQ_QUESTIONS } from "@/domain/safety";
 
@@ -28,14 +29,13 @@ export default async function AnamnesisPage() {
         {screening ? (
           <Alert tone={screening.clearance === "pending_medical" ? "warn" : "info"} title={screening.clearance === "pending_medical" ? "Liberação médica pendente" : screening.clearance === "cleared_by_professional" ? `Liberado por ${screening.professional_name}` : "Sem restrições na triagem"}>
             {screening.clearance === "pending_medical"
-              ? "Você respondeu sim a ao menos uma pergunta. Procure avaliação médica. Enquanto isso, só programas de adaptação de baixa intensidade são gerados. A ausência de sintomas não garante aptidão clínica."
+              ? <>Você respondeu sim a ao menos uma pergunta. Procure avaliação médica. Enquanto isso, só programas de adaptação de baixa intensidade são gerados. A ausência de sintomas não garante aptidão clínica. Depois da avaliação, <Link href="/liberacao" className="font-semibold underline">registre a liberação</Link> e o plano segue o curso normal.</>
               : "A triagem não substitui avaliação médica. Refaça se sua saúde mudar."}
           </Alert>
         ) : (
           <p className="text-muted">Responda as 7 perguntas abaixo. Qualquer resposta &quot;sim&quot; pede avaliação profissional antes de treinos mais intensos.</p>
         )}
         <ParqForm questions={PARQ_QUESTIONS.map((q) => ({ id: q.id, text: q.text }))} />
-        {screening?.clearance === "pending_medical" && <ClearanceForm />}
       </section>
 
       <section className="mt-8">

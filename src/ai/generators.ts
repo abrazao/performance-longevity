@@ -52,6 +52,7 @@ async function structured<T>(opts: {
 export async function generateTrainingProposal(supabase: SupabaseClient, state: UserState, revisionReason?: string) {
   if (state.intensity === "none") throw new GenerationError("Faça a triagem PAR-Q+ antes de gerar um programa.");
   if (state.todayCheckin?.color === "red") throw new GenerationError("Hoje há sinal de alerta registrado. Nenhum programa novo é gerado até um check-in sem sinais.");
+  if (state.gate.status === "needs_medical_clearance") throw new GenerationError("Treino suspenso após sinal de alerta. Registre a liberação médica em Liberação profissional para voltar ao plano.");
 
   const { data: exRows } = await supabase.from("exercises").select("slug, name_pt, primary_muscle, secondary_muscles, equipment, load_type, contraindication_tags");
   const catalog = new Map<string, CatalogExercise>((exRows ?? []).map((e) => [e.slug, e as CatalogExercise]));
@@ -77,7 +78,7 @@ export async function generateTrainingProposal(supabase: SupabaseClient, state: 
       revisionReason ? `Motivo da revisão solicitada: ${revisionReason.slice(0, 300)}` : "",
       "Perfil do usuário (dados do sistema):",
       JSON.stringify(modelSafeSummary(state)),
-      `Intensidade permitida pelo sistema: ${state.intensity}. ${state.intensity === "adaptation_low" ? "Liberação médica pendente: fase obrigatória 'adaptacao_calibracao', RIR ≥ 3, no máximo 3 séries efetivas por exercício." : ""}`,
+      `Intensidade permitida pelo sistema: ${state.intensity}. ${state.intensity === "adaptation_low" ? "Liberação médica pendente: fase obrigatória 'adaptacao_calibracao', RIR ≥ 3, no máximo 3 séries efetivas por exercício." : ""}${state.professionalRestrictions ? ` Restrições indicadas pelo profissional que liberou (obrigatórias): ${state.professionalRestrictions.slice(0, 600)}` : ""}`,
       maxDays ? `Use no máximo ${maxDays} dias por semana, nos dias disponíveis informados.` : "",
       `Exercícios permitidos (use somente estes slugs): ${JSON.stringify(allowed.map((e) => ({ slug: e.slug, nome: e.name_pt, musculo: e.primary_muscle, carga: e.load_type })))}`,
       `Exercícios com histórico de carga do usuário: ${JSON.stringify([...state.slugsWithLoadHistory])}. Para os demais, plannedLoadKg deve ser null (o app conduz sessão de calibração).`,

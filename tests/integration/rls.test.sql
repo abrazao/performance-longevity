@@ -56,6 +56,36 @@ do $$ begin
   end;
 end $$;
 
+-- Liberação: B grava a própria; não grava para A; não altera nem apaga; CRM obrigatório após sinal vermelho
+insert into public.medical_clearances (user_id, scope, professional_name, professional_registry, evaluated_on, acknowledged)
+values ('00000000-0000-0000-0000-00000000000b', 'screening', 'Dr. Teste', 'CREF 012345-G/SP', '2026-12-10', true);
+do $$ begin
+  begin
+    insert into public.medical_clearances (user_id, scope, professional_name, professional_registry, evaluated_on, acknowledged)
+    values ('00000000-0000-0000-0000-00000000000a', 'screening', 'Dr. Teste', 'CRM-SP 123456', '2026-12-10', true);
+    raise exception 'FALHA: B gravou liberação para A';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.medical_clearances (user_id, scope, professional_name, professional_registry, evaluated_on, acknowledged)
+    values ('00000000-0000-0000-0000-00000000000b', 'red_flag', 'Dr. Teste', 'CREF 012345-G/SP', '2026-12-10', true);
+    raise exception 'FALHA: liberação pós-sinal vermelho sem CRM';
+  exception when check_violation then null;
+  end;
+  begin
+    insert into public.medical_clearances (user_id, scope, professional_name, professional_registry, evaluated_on, acknowledged, document_path)
+    values ('00000000-0000-0000-0000-00000000000b', 'screening', 'Dr. Teste', 'CRM-SP 123456', '2026-12-10', true, '00000000-0000-0000-0000-00000000000a/x.pdf');
+    raise exception 'FALHA: documento apontando para a pasta de outro usuário';
+  exception when check_violation then null;
+  end;
+  begin
+    update public.medical_clearances set evaluated_on = '2020-01-01';
+    delete from public.medical_clearances;
+  exception when insufficient_privilege then null;
+  end;
+  if (select count(*) from public.medical_clearances where evaluated_on = '2026-12-10') <> 1 then raise exception 'FALHA: liberação alterada ou apagada'; end if;
+end $$;
+
 -- Catálogo não é gravável pelo usuário
 do $$ begin
   begin
@@ -70,6 +100,7 @@ select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a
 do $$ begin
   if (select name from public.medications) <> 'losartana' then raise exception 'FALHA: B alterou dado de A'; end if;
   if (select count(*) from public.daily_checkins) <> 1 then raise exception 'FALHA: B apagou dado de A'; end if;
+  if (select count(*) from public.medical_clearances) <> 0 then raise exception 'FALHA: A vê liberação de B'; end if;
 end $$;
 select public.approve_training_program((select id from public.training_programs limit 1));
 do $$ begin
@@ -80,4 +111,4 @@ do $$ begin
   end;
 end $$;
 reset role;
-\echo 'RLS OK: isolamento entre usuários, triagem, catálogo e auditoria'
+\echo 'RLS OK: isolamento entre usuários, triagem, catálogo e auditoria e liberação'

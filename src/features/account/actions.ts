@@ -8,7 +8,12 @@ export async function deleteAccount(form: FormData) {
   const { supabase, userId } = await requireUser();
   if (String(form.get("confirm") ?? "").trim().toUpperCase() !== "EXCLUIR") redirect("/conta?erro=confirmacao");
   const admin = createAdminClient();
-  // Arquivos no Storage (fotos/exames) entram aqui quando o upload for habilitado.
+  // Arquivos no Storage (documentos de liberação) não são apagados pelo CASCADE: remove antes.
+  const { data: files } = await admin.storage.from("medical-documents").list(userId, { limit: 1000 });
+  if (files?.length) {
+    const { error: rmError } = await admin.storage.from("medical-documents").remove(files.map((f) => `${userId}/${f.name}`));
+    if (rmError) redirect("/conta?erro=exclusao");
+  }
   const { error } = await admin.auth.admin.deleteUser(userId);
   if (error) redirect("/conta?erro=exclusao");
   await supabase.auth.signOut();

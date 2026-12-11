@@ -1,7 +1,7 @@
 "use client";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { completeAnamnesis, registerProfessionalClearance, submitParq } from "@/features/anamnesis/actions";
+import { completeAnamnesis, submitParq } from "@/features/anamnesis/actions";
 
 export function ParqForm({ questions }: { questions: { id: string; text: string }[] }) {
   const [msg, setMsg] = useState<string | null>(null);
@@ -24,22 +24,6 @@ export function ParqForm({ questions }: { questions: { id: string; text: string 
         </fieldset>
       ))}
       <button className="btn-primary" disabled={pending}>Registrar triagem</button>
-      {msg && <p role="status">{msg}</p>}
-    </form>
-  );
-}
-
-export function ClearanceForm() {
-  const [msg, setMsg] = useState<string | null>(null);
-  const [pending, start] = useTransition();
-  return (
-    <form className="card flex flex-col gap-3" action={(fd) => start(async () => { const r = await registerProfessionalClearance(fd); setMsg(r.ok ? "Liberação registrada." : r.error ?? "Erro."); })}>
-      <h3 className="font-semibold">Registrar liberação profissional</h3>
-      <p className="text-sm text-muted">Depois da avaliação, informe quem liberou. O app guarda o registro para auditoria.</p>
-      <div><label className="label" htmlFor="pn">Nome do profissional</label><input id="pn" name="professional_name" className="input" required /></div>
-      <div><label className="label" htmlFor="pr">Registro (ex.: CRM-SP 123456, CREF 012345-G/SP)</label><input id="pr" name="professional_registry" className="input" required /></div>
-      <div><label className="label" htmlFor="vu">Válido até (opcional)</label><input id="vu" name="valid_until" type="date" className="input" /></div>
-      <button className="btn-primary" disabled={pending}>Registrar</button>
       {msg && <p role="status">{msg}</p>}
     </form>
   );

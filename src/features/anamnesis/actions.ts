@@ -129,18 +129,3 @@ export async function submitParq(form: FormData): Promise<{ ok: boolean; clearan
   refresh();
   return { ok: true, clearance: r.clearance };
 }
-
-/** Registro de liberação por profissional (nome + registro obrigatório). */
-export async function registerProfessionalClearance(form: FormData): Promise<{ ok: boolean; error?: string }> {
-  const { supabase, userId } = await requireHealthConsent();
-  const name = String(form.get("professional_name") ?? "").trim();
-  const registry = String(form.get("professional_registry") ?? "").trim().toUpperCase();
-  const validUntil = String(form.get("valid_until") ?? "");
-  if (name.length < 3 || !/^(CRM|CREF|CREFITO)[- ]?[A-Z0-9/ -]{3,20}$/.test(registry)) return { ok: false, error: "Informe o nome e o registro profissional (CRM, CREF ou CREFITO)." };
-  const { data: last } = await supabase.from("screening_results").select("answers, any_yes").eq("user_id", userId).order("created_at", { ascending: false }).limit(1).maybeSingle();
-  if (!last) return { ok: false, error: "Faça a triagem primeiro." };
-  await supabase.from("screening_results").insert({ user_id: userId, instrument: PARQ_VERSION, answers: last.answers, any_yes: last.any_yes, clearance: "cleared_by_professional", professional_name: name, professional_registry: registry, valid_until: /^\d{4}-\d{2}-\d{2}$/.test(validUntil) ? validUntil : null });
-  await audit(supabase, userId, "user", "professional_clearance", "screening", undefined, { registry });
-  refresh();
-  return { ok: true };
-}

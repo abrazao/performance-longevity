@@ -1,7 +1,7 @@
 import { getUserForApi } from "@/lib/dal";
 
 const TABLES = [
-  "user_consents", "anamnesis_sessions", "screening_results", "medical_conditions", "medications", "body_measurements", "fitness_goals",
+  "user_consents", "anamnesis_sessions", "screening_results", "medical_clearances", "medical_conditions", "medications", "body_measurements", "fitness_goals",
   "user_equipment", "training_availability", "training_programs", "workout_days", "workout_exercises", "workout_sessions", "workout_sets",
   "exercise_restrictions", "pain_logs", "daily_checkins", "weekly_checkins", "safety_events", "nutrition_plans", "food_logs",
   "hydration_logs", "agent_conversations", "agent_messages", "ai_usage", "user_context_summary", "audit_log",

@@ -51,7 +51,17 @@ export const RED_FLAGS = {
 } as const;
 export type RedFlag = keyof typeof RED_FLAGS;
 
-export const SAFETY_MESSAGE_VERSION = "safety-msg-v1";
+/** Sinais que exigem avaliação MÉDICA registrada antes de voltar a treinar (regra em clearance.ts). */
+export const CLEARANCE_REQUIRED_FLAGS: readonly RedFlag[] = [
+  "chest_pain",
+  "fainting",
+  "disproportionate_dyspnea",
+  "severe_dizziness",
+  "neuro_symptoms",
+  "palpitations",
+];
+
+export const SAFETY_MESSAGE_VERSION = "safety-msg-v2";
 /** Mensagem fixa: não depende do modelo. */
 export function safetyMessage(flags: RedFlag[]): string {
   const acute = flags.some((f) => ["chest_pain", "fainting", "disproportionate_dyspnea", "neuro_symptoms"].includes(f));
@@ -66,7 +76,12 @@ export function safetyMessage(flags: RedFlag[]): string {
   } else {
     lines.push("Procure avaliação médica antes de voltar a treinar.");
   }
-  lines.push("Esta orientação é automática e não substitui avaliação profissional. O treino fica bloqueado até um novo check-in sem sinais de alerta.");
+  const needsClearance = flags.some((f) => CLEARANCE_REQUIRED_FLAGS.includes(f));
+  lines.push(
+    needsClearance
+      ? "Esta orientação é automática e não substitui avaliação profissional. O treino fica suspenso até você registrar no app a liberação do médico que avaliar você (menu Liberação profissional). Quem libera é o médico, não o app."
+      : "Esta orientação é automática e não substitui avaliação profissional. O treino fica bloqueado até um novo check-in sem sinais de alerta.",
+  );
   return lines.join("\n\n");
 }
 

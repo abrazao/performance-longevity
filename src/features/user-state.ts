@@ -2,13 +2,15 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ageFromBirthDate, energyTarget, proteinTarget, type ActivityLevel, type Goal, type Sex } from "@/domain/calculations";
 import { CONDITIONS, contraindicationTagsFor, type ConditionCode } from "@/domain/conditions";
-import { allowedIntensity, type Clearance } from "@/domain/safety";
+import type { Clearance } from "@/domain/safety";
+import { computeTrainingGate, type ClearanceRecord, type SafetyEventRecord } from "@/domain/clearance";
 import type { Answers } from "./anamnesis/blocks";
 
 /** Carrega o estado consolidado do usuário. Toda consulta usa o cliente com sessão (RLS) e filtra por user_id. */
 export async function loadUserState(supabase: SupabaseClient, userId: string) {
   const today = new Date().toISOString().slice(0, 10);
-  const [profile, anamnesis, screening, conditions, meds, measurement, equipment, availability, checkin, program, restrictions, loadHistory] = await Promise.all([
+  const yearAgo = new Date(Date.now() - 365 * 86_400_000).toISOString();
+  const [profile, anamnesis, screening, conditions, meds, measurement, equipment, availability, checkin, program, restrictions, loadHistory, clearances, safetyEvents] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", userId).maybeSingle(),
     supabase.from("anamnesis_sessions").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(1).maybeSingle(),
     supabase.from("screening_results").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(1).maybeSingle(),
@@ -21,6 +23,8 @@ export async function loadUserState(supabase: SupabaseClient, userId: string) {
     supabase.from("training_programs").select("id,version,title,phase,status,approved_at").eq("user_id", userId).eq("status", "active").maybeSingle(),
     supabase.from("exercise_restrictions").select("exercise_slug,reason").eq("user_id", userId).is("lifted_at", null),
     supabase.from("workout_sets").select("exercise_slug").eq("user_id", userId).eq("set_type", "working").limit(1000),
+    supabase.from("medical_clearances").select("evaluated_on, valid_until, professional_registry, restrictions, created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(20),
+    supabase.from("safety_events").select("source, flags, created_at").eq("user_id", userId).neq("source", "screening").gte("created_at", yearAgo).order("created_at", { ascending: false }).limit(50),
   ]);
 
   const answers = (anamnesis.data?.answers ?? {}) as Answers;
@@ -29,7 +33,14 @@ export async function loadUserState(supabase: SupabaseClient, userId: string) {
   const weightKg = measurement.data?.weight_kg ? Number(measurement.data.weight_kg) : null;
   const age = p?.birth_date ? ageFromBirthDate(p.birth_date) : null;
   const goal = (answers.B?.main_goal as Goal | undefined) ?? null;
-  const clearance = (screening.data?.clearance as Clearance | undefined) ?? null;
+  const gate = computeTrainingGate({
+    screening: screening.data ? { clearance: screening.data.clearance as Clearance, created_at: screening.data.created_at, valid_until: screening.data.valid_until } : null,
+    clearances: (clearances.data ?? []) as ClearanceRecord[],
+    safetyEvents: (safetyEvents.data ?? []) as SafetyEventRecord[],
+    todayCheckin: checkin.data,
+    today,
+  });
+  const activeRestrictions = (clearances.data ?? []).find((c) => c.created_at === gate.activeClearance?.created_at)?.restrictions ?? null;
   const hrMed = (meds.data ?? []).some((m) => m.affects_heart_rate);
 
   // Ferramentas de cálculo: só quando há dados suficientes.
@@ -50,8 +61,10 @@ export async function loadUserState(supabase: SupabaseClient, userId: string) {
     anamnesisId: anamnesis.data?.id ?? null,
     anamnesisComplete: Boolean(anamnesis.data?.completed_at),
     screening: screening.data,
-    clearance,
-    intensity: allowedIntensity(clearance),
+    clearance: gate.clearance,
+    intensity: gate.intensity,
+    gate,
+    professionalRestrictions: activeRestrictions as string | null,
     conditionCodes,
     contraindicationTags: contraindicationTagsFor(conditionCodes),
     medications: meds.data ?? [],
@@ -97,6 +110,8 @@ export function modelSafeSummary(s: UserState) {
     dias_disponiveis: s.availability?.weekdays ?? [],
     minutos_por_sessao: s.availability?.minutes_per_session ?? null,
     triagem: s.clearance ?? "não realizada",
+    liberacao: s.gate.status, // registrada pelo usuário; o modelo não altera
+    restricoes_do_profissional: trunc(s.professionalRestrictions),
     intensidade_permitida: s.intensity,
     cor_do_dia: s.todayCheckin?.color ?? "sem check-in hoje",
     programa_ativo: s.activeProgram ? { titulo: s.activeProgram.title, fase: s.activeProgram.phase, versao: s.activeProgram.version } : null,

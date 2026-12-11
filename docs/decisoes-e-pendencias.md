@@ -22,3 +22,12 @@
 - [ ] Ícones do PWA e service worker.
 - [ ] Revisão jurídica: política de privacidade, termos, RIPD, encarregado (DPO), parecer sobre cardápios.
 - [ ] Rate limiting por IP nas rotas públicas (login).
+
+## Liberação profissional (2026-12-11)
+
+- Regra em `src/domain/clearance.ts` (testes em `tests/unit/clearance.test.ts`). Só o registro do usuário na tela `/liberacao` destrava; a IA não grava nem infere liberação.
+- PAR-Q+ positivo: adaptação de baixa intensidade até registrar liberação (CRM, CREF ou CREFITO) com avaliação após a triagem.
+- Sinal vermelho cardiovascular/neurológico (dor no peito, desmaio, falta de ar desproporcional, tontura importante, palpitações, sintomas neurológicos), vindo do check-in, do chat ou do treino: treino e propostas suspensos até registrar liberação de médico (CRM) com avaliação na data do sinal ou depois. Febre e dor aguda continuam bloqueando só o dia.
+- Check-in vermelho no dia bloqueia sempre, com ou sem liberação. Liberação vencida volta a pendente. Restrições indicadas pelo profissional entram no prompt de geração.
+- Registro imutável em `medical_clearances` + `audit_log`; documento opcional no bucket privado `medical-documents` (pasta do usuário, apagado na exclusão de conta).
+- Decisão a revisar: sinais detectados no chat por texto livre também suspendem (pode haver falso positivo).

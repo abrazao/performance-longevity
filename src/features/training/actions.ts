@@ -100,6 +100,9 @@ export async function startWorkout(workoutDayId: string): Promise<ActionResult> 
   const { data: checkin } = await supabase.from("daily_checkins").select("color").eq("user_id", userId).eq("checkin_date", today).maybeSingle();
   if (!checkin) return { ok: false, error: "Faça o check-in de hoje antes de treinar." };
   if (checkin.color === "red") return { ok: false, error: "Treino bloqueado: o check-in de hoje registrou sinal de alerta." };
+  const { gate } = await loadUserState(supabase, userId);
+  if (gate.status === "needs_medical_clearance") return { ok: false, error: "Treino suspenso após sinal de alerta. Registre a liberação médica em Liberação profissional." };
+  if (!gate.canTrainToday) return { ok: false, error: "Treino indisponível: faça a triagem PAR-Q+." };
   const { data: s } = await supabase.from("workout_sessions").insert({ user_id: userId, workout_day_id: workoutDayId, day_color: checkin.color }).select("id").single();
   if (!s) return { ok: false, error: "Falha ao iniciar a sessão." };
   redirect(`/treino/sessao/${s.id}`);

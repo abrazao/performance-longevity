@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { daysAgoIso } from "@/lib/dates";
 import { requireHealthConsent } from "@/lib/dal";
+import { ClearanceAlert } from "@/components/clearance-alert";
 import { loadUserState } from "@/features/user-state";
 import { Alert, DayColorBadge, PageHeader } from "@/components/ui";
 import { LineSeries } from "@/components/weight-chart";
@@ -29,12 +30,7 @@ export default async function Dashboard() {
             Conclua a anamnese e a triagem de segurança para receber seu programa. <Link href="/anamnese" className="font-semibold underline">Abrir anamnese</Link>
           </Alert>
         )}
-        {s.clearance === "pending_medical" && (
-          <Alert tone="warn" title="Liberação médica pendente">
-            Sua triagem indicou necessidade de avaliação. Até registrar a liberação, só programas de adaptação de baixa intensidade são gerados. <Link href="/anamnese#triagem" className="underline">Registrar liberação</Link>
-          </Alert>
-        )}
-        {s.todayCheckin?.color === "red" && <Alert tone="danger" title="Treino bloqueado hoje">Você registrou sinal de alerta. Procure avaliação médica. Em emergência, ligue 192.</Alert>}
+        <ClearanceAlert gate={s.gate} />
         {(safety ?? []).length > 0 && s.todayCheckin?.color !== "red" && <Alert tone="warn" title="Alertas de segurança nos últimos 7 dias">{safety!.length} registro(s). Veja o histórico em Conta.</Alert>}
         {pending && <Alert title="Proposta aguardando sua aprovação"><Link className="font-semibold underline" href={`/treino/proposta/${pending.id}`}>{pending.title}</Link></Alert>}
 
