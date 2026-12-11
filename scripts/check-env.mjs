@@ -46,6 +46,7 @@ if (!existsSync(file)) {
   if (env.NEXT_PUBLIC_SUPABASE_URL && !/^https?:\/\//.test(env.NEXT_PUBLIC_SUPABASE_URL)) errors.push("NEXT_PUBLIC_SUPABASE_URL deve começar com http:// ou https://");
   if (env.NEXT_PUBLIC_SUPABASE_URL?.includes("SEU-PROJETO")) errors.push("NEXT_PUBLIC_SUPABASE_URL ainda tem o exemplo SEU-PROJETO. Use a Project URL do seu projeto.");
   if (env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.startsWith("sb_secret_")) errors.push("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY recebeu a chave secreta. Use a Publishable key; a secreta vai em SUPABASE_SECRET_KEY.");
+  if (/127\.0\.0\.1|localhost/.test(env.NEXT_PUBLIC_SUPABASE_URL ?? "")) warns.push("NEXT_PUBLIC_SUPABASE_URL aponta para o Supabase LOCAL (precisa do Docker e de `npx supabase start`). Para usar a nuvem, troque pela Project URL: https://SEU-PROJETO.supabase.co");
   if (!env.SUPABASE_SECRET_KEY) warns.push("SUPABASE_SECRET_KEY vazia: só a exclusão de conta deixa de funcionar.");
   if (!env.LLM_BASE_URL) warns.push("LLM_BASE_URL vazia: usando http://localhost:11434/v1 (Ollama).");
   for (const k of Object.keys(env)) if (/\s/.test(k)) warns.push(`Nome de variável com espaço: "${k}"`);
