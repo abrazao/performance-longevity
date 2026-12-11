@@ -4,7 +4,7 @@
  */
 export const ENV_HELP =
   "Preencha o arquivo .env.local na pasta do projeto (a mesma onde está o package.json) e reinicie o `npm run dev`. " +
-  "Com o Supabase local, rode `npx supabase start` (Docker Desktop aberto) e depois `npx supabase status` para ver a URL e a Publishable key. " +
+  "Os valores estão no painel do Supabase em Project Settings → API Keys (Project URL e Publishable key). " +
   "Verifique a configuração com `npm run check-env`.";
 
 export class MissingEnvError extends Error {

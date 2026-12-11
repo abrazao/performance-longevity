@@ -11,8 +11,8 @@ function configErrorPage(e: MissingEnvError) {
 <h1 style="color:#a8ed81">Configuração incompleta</h1>
 <p>Falta(m) no <code>.env.local</code>: <strong>${e.missing.join(", ")}</strong></p>
 <ol>
-<li>Abra o Docker Desktop e rode <code>npx supabase start</code> na pasta do projeto.</li>
-<li>Rode <code>npx supabase status</code> e copie <em>API URL</em> para <code>NEXT_PUBLIC_SUPABASE_URL</code>, <em>Publishable key</em> para <code>NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code> e <em>Secret key</em> para <code>SUPABASE_SECRET_KEY</code>.</li>
+<li>No painel do Supabase, abra <em>Project Settings → API Keys</em>.</li>
+<li>Copie a <em>Project URL</em> para <code>NEXT_PUBLIC_SUPABASE_URL</code>, <em>Publishable key</em> para <code>NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code> e <em>Secret key</em> para <code>SUPABASE_SECRET_KEY</code>.</li>
 <li>Salve o <code>.env.local</code> na mesma pasta do <code>package.json</code> (no Windows, confira se não virou <code>.env.local.txt</code>).</li>
 <li>Pare e rode de novo <code>npm run dev</code>. Para conferir: <code>npm run check-env</code>.</li>
 </ol></body></html>`;

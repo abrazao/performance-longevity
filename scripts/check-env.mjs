@@ -36,14 +36,15 @@ if (!existsSync(file)) {
     errors.push(".env.local ainda é uma cópia sem alterações do .env.example: as chaves do Supabase estão vazias.");
   }
   const required = {
-    NEXT_PUBLIC_SUPABASE_URL: "API URL (npx supabase status)",
-    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "Publishable key (npx supabase status)",
+    NEXT_PUBLIC_SUPABASE_URL: "Project URL (Supabase → Project Settings → API Keys)",
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "Publishable key (Supabase → Project Settings → API Keys)",
   };
   for (const [k, where] of Object.entries(required)) {
     const alt = k === "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY" ? env.NEXT_PUBLIC_SUPABASE_ANON_KEY : undefined;
     if (!env[k] && !alt) errors.push(`${k} está vazia. Valor: ${where}.`);
   }
   if (env.NEXT_PUBLIC_SUPABASE_URL && !/^https?:\/\//.test(env.NEXT_PUBLIC_SUPABASE_URL)) errors.push("NEXT_PUBLIC_SUPABASE_URL deve começar com http:// ou https://");
+  if (env.NEXT_PUBLIC_SUPABASE_URL?.includes("SEU-PROJETO")) errors.push("NEXT_PUBLIC_SUPABASE_URL ainda tem o exemplo SEU-PROJETO. Use a Project URL do seu projeto.");
   if (env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.startsWith("sb_secret_")) errors.push("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY recebeu a chave secreta. Use a Publishable key; a secreta vai em SUPABASE_SECRET_KEY.");
   if (!env.SUPABASE_SECRET_KEY) warns.push("SUPABASE_SECRET_KEY vazia: só a exclusão de conta deixa de funcionar.");
   if (!env.LLM_BASE_URL) warns.push("LLM_BASE_URL vazia: usando http://localhost:11434/v1 (Ollama).");
@@ -53,7 +54,7 @@ if (!existsSync(file)) {
 if (warns.length) console.warn("\n⚠  Avisos:\n" + warns.map((w) => "   - " + w).join("\n"));
 if (errors.length) {
   console.error("\n✗ Configuração incompleta:\n" + errors.map((e) => "   - " + e).join("\n"));
-  console.error("\nPassos: abra o Docker Desktop → npx supabase start → npx supabase status → copie API URL, Publishable key e Secret key para o .env.local → npm run dev\n");
+  console.error("\nPassos: painel do Supabase → Project Settings → API Keys → copie Project URL, Publishable key e Secret key para o .env.local → npm run dev\n");
   process.exit(1);
 }
 console.log("✓ .env.local OK");

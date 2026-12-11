@@ -22,19 +22,44 @@ Aplicação web (PWA) de acompanhamento de treinamento de força, nutrição e l
 ## Requisitos
 
 - Node.js 22 ou superior
-- Docker Desktop (para o Supabase local) **ou** um projeto no Supabase (região São Paulo recomendada)
-- [Ollama](https://ollama.com/download)
+- Um projeto no [Supabase](https://supabase.com) na nuvem (não precisa de Docker)
+- [Ollama](https://ollama.com/download) no computador, para a IA
 
-## Instalação
+## Instalação (Supabase na nuvem + IA local)
 
 ```bash
 git clone https://github.com/abrazao/performance-longevity.git
 cd performance-longevity
 npm install
-cp .env.example .env.local
+copy .env.example .env.local      # Windows (no Mac/Linux: cp .env.example .env.local)
 ```
 
-### 1. Modelo de IA local (Ollama)
+### 1. Chaves do Supabase
+
+No painel do projeto: **Project Settings → API Keys** (e **Data API** para a URL). Preencha no `.env.local`:
+
+| Variável | Onde achar |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Project URL, ex.: `https://xxxx.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key (`sb_publishable_...`) |
+| `SUPABASE_SECRET_KEY` | Secret key (`sb_secret_...`). Só no servidor; nunca compartilhe |
+
+Em **Authentication → URL Configuration**, coloque `http://localhost:3000` em Site URL e em Redirect URLs.
+Para testar sem e-mail de confirmação: **Authentication → Sign In / Providers → Email → desative "Confirm email"** (reative antes de publicar).
+
+### 2. Banco (migrations e dados iniciais)
+
+Opção A, pelo painel: abra o **SQL Editor** e rode, nesta ordem, os arquivos de `supabase/migrations/` e depois os de `supabase/seed/`.
+
+Opção B, pela CLI (sem Docker):
+```bash
+npx supabase login
+npx supabase link --project-ref <ref-do-projeto>
+npx supabase db push
+```
+e rode os arquivos de `supabase/seed/` no SQL Editor.
+
+### 3. Modelo de IA local (Ollama)
 
 ```bash
 ollama pull qwen3:14b          # modelo principal (≈ 9 GB; precisa de ~12 GB de RAM/VRAM)
@@ -42,26 +67,16 @@ ollama pull qwen3:4b           # modelo rápido
 ollama pull nomic-embed-text   # embeddings da base de conhecimento
 ```
 
-Computador com pouca memória: use `qwen3:8b` em `LLM_MODEL_SMART`. Qualquer modelo com suporte a ferramentas no Ollama funciona; troque no `.env.local`.
+Computador com pouca memória: use `qwen3:8b` em `LLM_MODEL_SMART`.
 
-### 2. Banco de dados
-
-**Local (Docker):**
-```bash
-npx supabase start            # mostra URL e chaves; copie para o .env.local
-npx supabase db reset         # aplica migrações e seeds (exercícios e alimentos)
-```
-
-**Nuvem:** crie o projeto no Supabase, depois `npx supabase link --project-ref <ref>` e `npx supabase db push`. Rode os arquivos de `supabase/seed/` no SQL Editor.
-
-### 3. Base de conhecimento (opcional, recomendado)
+### 4. Base de conhecimento (opcional, recomendado)
 
 ```bash
 node --env-file=.env.local scripts/ingest-knowledge.mjs
 ```
 Busca no PubMed as fontes listadas em `scripts/knowledge-sources.json` (ACSM 2026, ISSN, NSCA, meta-análises), grava título, DOI, PMID e abstract reais e gera os embeddings localmente.
 
-### 4. Rodar
+### 5. Rodar
 
 ```bash
 npm run check-env   # confere o .env.local sem mostrar as chaves
@@ -72,9 +87,8 @@ npm run dev         # http://localhost:3000 (roda o check-env antes)
 
 | Sintoma | Causa e solução |
 |---|---|
-| "Configuração incompleta" ou `NEXT_PUBLIC_SUPABASE_URL` ausente | O `.env.local` está vazio (cópia do `.env.example`) ou fora da pasta do `package.json`. Rode `npx supabase status` e copie **API URL**, **Publishable key** e **Secret key**. Reinicie o `npm run dev`. |
+| "Configuração incompleta" ou `NEXT_PUBLIC_SUPABASE_URL` ausente | O `.env.local` está vazio (cópia do `.env.example`) ou fora da pasta do `package.json`. Copie a **Project URL**, a **Publishable key** e a **Secret key** de Project Settings → API Keys. Reinicie o `npm run dev`. |
 | `.env.local` não é lido no Windows | O Bloco de Notas salva como `.env.local.txt`. Ative "Extensões de nomes de arquivos" no Explorer e renomeie. |
-| `npx supabase start` falha | O Docker Desktop precisa estar aberto e rodando. |
 | Coach não responde | O Ollama precisa estar rodando (`ollama serve` ou o app do Ollama aberto) e o modelo baixado (`ollama list`). |
 | Pastas duplicadas (`performance-longevity\performance-longevity`) | Funciona, mas rode todos os comandos na pasta interna, onde está o `package.json`. |
 
@@ -106,3 +120,7 @@ src/features        server actions por domínio e definição da anamnese
 supabase/migrations esquema com RLS em todas as tabelas
 docs/               decisões e pendências
 ```
+
+## Supabase local (opcional, para desenvolvimento offline)
+
+Com Docker Desktop aberto: `npx supabase start`, depois `npx supabase status` para as chaves e `npx supabase db reset` para migrations e seeds.
